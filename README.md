@@ -36,10 +36,10 @@ Homebrew installs the Python it needs. To update later, run `brew update && brew
 You need Python 3.9 or later and Git. There are no other dependencies.
 
 ```bash
-pipx install git+https://github.com/elamaran11/git-undone@v0.1.0
+pipx install git+https://github.com/elamaran11/git-undone@v0.2.0
 ```
 
-With `pip`, use the same address: `pip install git+https://github.com/elamaran11/git-undone@v0.1.0`.
+With `pip`, use the same address: `pip install git+https://github.com/elamaran11/git-undone@v0.2.0`.
 
 ## Use
 
@@ -71,6 +71,7 @@ The file name is the one the file had just before the line was removed.
 | Option | Effect |
 |---|---|
 | `--base BRANCH` | Compare with this branch instead of `main` |
+| `--exclude PATTERN` | Leave out files that match, such as `'*.md'` or `docs/`. Can be repeated |
 | `--json` | Print the report as JSON |
 | `--exit-code` | Exit with 1 when anything is found |
 | `--version` | Print the version |
@@ -160,7 +161,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: pip install git+https://github.com/elamaran11/git-undone@v0.1.0
+      - run: pip install git+https://github.com/elamaran11/git-undone@v0.2.0
       - run: git-undone --base "origin/$BASE"
         env:
           BASE: ${{ github.base_ref }}
@@ -183,7 +184,7 @@ These are skipped:
 ## Known limits
 
 - Commits that were squashed, amended or dropped in a rebase are no longer on the branch, so their lines cannot be reported.
-- Rewritten text counts as replaced, so a branch that reworks long documents can give a long report. To leave out Markdown files, with [jq](https://jqlang.org): `git-undone --json | jq -r '.findings[] | select(.file | endswith(".md") | not) | "\(.file): \(.line)"'`.
+- Rewritten text counts as replaced, so a branch that reworks long documents can give a long report. To leave out Markdown files, use `git-undone --exclude '*.md'`.
 - The Homebrew install has been tested on Linux, not yet on macOS.
 - A line removed only while resolving a merge is not reported, because merge commits are skipped.
 - A line that also arrived from the base branch through a merge no longer counts as added by the branch.

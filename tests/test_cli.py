@@ -56,9 +56,37 @@ class CommandTest(RepositoryTestCase):
         result = self.run_command("--base", "develop")
         self.assertEqual((result.returncode, result.stdout), (0, b"No undone lines in 1 commit.\n"))
 
+    def test_exclude_option(self):
+        self.commit("base", keep="x\n")
+        self.branch("topic")
+        for name in ("app.py", "README.md", "docs/deep/guide.md", "docs/a.txt", "mydocs/b.txt"):
+            self.write(name, f"old {name}\n")
+        self.commit("Add")
+        for name in ("app.py", "README.md", "docs/deep/guide.md", "docs/a.txt", "mydocs/b.txt"):
+            self.write(name, "")
+        self.commit("Remove")
+
+        def files(*args):
+            result = self.run_command("--json", *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return {finding["file"] for finding in json.loads(result.stdout)["findings"]}
+
+        everything = {"app.py", "README.md", "docs/deep/guide.md", "docs/a.txt", "mydocs/b.txt"}
+        self.assertEqual(files(), everything)
+        self.assertEqual(files("--exclude", "*.md"), {"app.py", "docs/a.txt", "mydocs/b.txt"})
+        self.assertEqual(files("--exclude", "docs/"), {"app.py", "README.md", "mydocs/b.txt"})
+        self.assertEqual(files("--exclude", "*.MD"), everything)
+        self.assertEqual(files("--exclude", "*.md", "--exclude", "*.txt"), {"app.py"})
+
+    def test_exclude_with_exit_code(self):
+        self.make_findings()
+        result = self.run_command("--exit-code", "--exclude", "*.txt")
+        self.assertEqual((result.returncode, result.stdout), (0, b"No undone lines in 3 commits.\n"))
+        self.assertEqual(self.run_command("--exit-code", "--exclude", "*.py").returncode, 1)
+
     def test_version(self):
         result = self.run_command("--version")
-        self.assertEqual((result.returncode, result.stdout), (0, b"0.1.0\n"))
+        self.assertEqual((result.returncode, result.stdout), (0, b"0.2.0\n"))
 
     def test_exit_code_option(self):
         self.make_findings()
