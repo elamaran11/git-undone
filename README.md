@@ -46,6 +46,8 @@ src/app.py: replaced
 2 undone lines in 3 commits.
 ```
 
+`git undone` works too. For help, use `git undone -h`, because Git looks for a manual page when you type `git undone --help`.
+
 - `replaced`: the removing commit put new text in the same spot.
 - `removed`: the removing commit only deleted.
 
