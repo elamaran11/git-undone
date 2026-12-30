@@ -10,11 +10,23 @@ Despite the name, it does not undo anything. It only reads the repository. It ne
 
 ## Install
 
-You need Python 3.9 or later and Git. There are no other dependencies. From a copy of this project:
+### Homebrew
 
 ```bash
-pip install .
+brew install elamaran11/tap/git-undone
 ```
+
+Homebrew installs the Python it needs. To update later, run `brew update && brew upgrade git-undone`. To remove it, run `brew uninstall git-undone`.
+
+### pipx or pip
+
+You need Python 3.9 or later and Git. There are no other dependencies.
+
+```bash
+pipx install git+https://github.com/elamaran11/git-undone@v0.1.0
+```
+
+With `pip`, use the same address: `pip install git+https://github.com/elamaran11/git-undone@v0.1.0`.
 
 ## Use
 
