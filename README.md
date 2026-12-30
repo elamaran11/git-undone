@@ -91,6 +91,70 @@ The file name is the one the file had just before the line was removed.
 
 `line` is the text as it was first added.
 
+## Ways to run it
+
+It works on any branch whose commits you have, not only your own. Run it before a squash merge or a squashing rebase, because those discard the commits it reads.
+
+### By hand, on your own branch
+
+Fetch first, so the comparison uses the current base branch:
+
+```bash
+git fetch origin
+git undone --base origin/main
+```
+
+### By hand, on someone else's pull request
+
+With the [GitHub CLI](https://cli.github.com), using the pull request's number:
+
+```bash
+gh pr checkout 123
+git undone --base origin/main
+```
+
+### Before every push
+
+Save this as `.git/hooks/pre-push` in your repository, then run `chmod +x .git/hooks/pre-push`. If you already have that hook, add the last line to it instead. If `git config core.hooksPath` prints a folder, Git uses that folder for hooks, so save the file there.
+
+```sh
+#!/bin/sh
+git-undone --base origin/main || true
+```
+
+This shows the report and lets the push continue. To stop the push when something is found, use `git-undone --base origin/main --exit-code` as the last line. `git push --no-verify` then skips the check once.
+
+### On every pull request, with GitHub Actions
+
+Save this as `.github/workflows/git-undone.yml`. The report appears in the job's log.
+
+```yaml
+name: git-undone
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  undone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install git+https://github.com/elamaran11/git-undone@v0.1.0
+      - run: git-undone --base "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
+```
+
+`fetch-depth: 0` is needed, because the default checkout has only the latest commit. The job passes whatever it finds. To make it fail instead, add `--exit-code`.
+
 ## What is checked
 
 The commits on the current branch since it split from the base branch, including those from merged side branches. Uncommitted changes are not checked. Renamed files are followed.
