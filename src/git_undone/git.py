@@ -5,8 +5,9 @@ import re
 import subprocess
 from typing import Dict, Iterable, List, NamedTuple, Optional, Sequence, Set, Tuple
 
+LIST_OPTIONS = ("-r", "--raw", "-M50%", "-l1000")
 DIFF_OPTIONS = (
-    "-r", "--raw", "-p", "-U0", "--inter-hunk-context=0", "-w", "-M50%", "-l1000",
+    *LIST_OPTIONS, "-p", "-U0", "--inter-hunk-context=0", "-w",
     "--no-ext-diff", "--no-textconv", "--no-color", "--submodule=short",
     "--diff-algorithm=myers", "--indent-heuristic",
     "--src-prefix=a/", "--dst-prefix=b/",
@@ -130,7 +131,6 @@ def _parse_one_diff(lines, position, following) -> Tuple[List[FileChange], int]:
         elif line.startswith(b"@@ "):
             hunk, position = _parse_hunk(lines, position - 1)
             changes[current].hunks.append(hunk)
-    _pair_swapped_files(changes)
     return changes, position
 
 
@@ -269,14 +269,24 @@ class Repository:
         return self._git("hash-object", "-t", "tree", "--stdin").decode().strip()
 
     def diffs(self, pairs: Iterable[TreePair]) -> Dict[TreePair, List[FileChange]]:
-        """Compare many pairs of trees with a single Git process."""
+        """Compare many pairs of trees with only two Git processes.
+
+        With `-w`, newer Git versions leave out a file when only its spacing
+        changed, so the complete list of files comes from a diff without `-w`.
+        """
         unique = list(dict.fromkeys(pairs))
         different = [pair for pair in unique if pair[0] != pair[1]]
         result: Dict[TreePair, List[FileChange]] = {pair: [] for pair in unique}
         if different:
             stdin = "".join(f"{old} {new}\n" for old, new in different).encode()
-            output = self._git("diff-tree", "--stdin", *DIFF_OPTIONS, stdin=stdin)
-            result.update(parse_diffs(output, different))
+            listed, patched = (
+                parse_diffs(self._git("diff-tree", "--stdin", *options, stdin=stdin), different)
+                for options in (LIST_OPTIONS, DIFF_OPTIONS)
+            )
+            for pair in different:
+                patches = {(c.old_path, c.new_path): c for c in patched[pair]}
+                result[pair] = [patches.get((c.old_path, c.new_path), c) for c in listed[pair]]
+                _pair_swapped_files(result[pair])
         return result
 
     def text_files(self, commit: str, paths: Set[bytes]) -> List[bytes]:
