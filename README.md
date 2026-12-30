@@ -2,7 +2,11 @@
 
 `git-undone` lists the lines a branch added and later took back out. For each line it names the commit that added it and the commit that removed it, so you can tidy a branch before review or skip the detours while reviewing one.
 
-It only reads the repository. It never changes commits, branches, the index or your files.
+## Why
+
+When several people work on one branch, a later commit can take out something an earlier commit added. One commit adds a security check, and a "tidy up" twenty commits later removes it. The final diff shows neither, so a reviewer never learns that the check existed. The commits still hold the answer, and `git-undone` reads them for you.
+
+Despite the name, it does not undo anything. It only reads the repository. It never changes commits, branches, the index or your files.
 
 ## Install
 
