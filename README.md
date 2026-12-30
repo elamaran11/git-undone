@@ -180,6 +180,12 @@ These are skipped:
 - A shallow clone may lack commits the report needs. If so, the command stops and asks you to run `git fetch --unshallow`.
 - In a partial clone, Git may download missing file content while the command reads history.
 
+## Contribute
+
+Report bugs and ideas in [Issues](https://github.com/elamaran11/git-undone/issues). To change the code, fork the repository and open a pull request. Nothing changes in this repository or in a release until the maintainer accepts it.
+
+This is a personal project, shared as is and without a support commitment.
+
 ## Develop
 
 ```bash
