@@ -71,6 +71,7 @@ The file name is the one the file had just before the line was removed.
 | Option | Effect |
 |---|---|
 | `--base BRANCH` | Compare with this branch instead of `main` |
+| `--exclude PATTERN` | Leave out files that match, such as `'*.md'` or `docs/`. Can be repeated |
 | `--json` | Print the report as JSON |
 | `--exit-code` | Exit with 1 when anything is found |
 | `--version` | Print the version |
