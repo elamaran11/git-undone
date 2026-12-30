@@ -138,6 +138,40 @@ git-undone --base origin/main || true
 
 This shows the report and lets the push continue. To stop the push when something is found, use `git-undone --base origin/main --exit-code` as the last line. `git push --no-verify` then skips the check once.
 
+### Before every push, with pre-commit
+
+If your repository uses [pre-commit](https://pre-commit.com), add this to `.pre-commit-config.yaml` and commit the file. If it already has a `repos:` list, add only the `- repo: local` part to that list.
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: git-undone
+        name: git-undone
+        entry: git-undone --base origin/main
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
+        verbose: true
+```
+
+Each person installs `git-undone`, then turns the hook on once in their own clone:
+
+```bash
+pre-commit install --hook-type pre-push
+```
+
+To try it without pushing:
+
+```bash
+pre-commit run git-undone --hook-stage pre-push
+```
+
+This shows the report and lets the push continue. To stop the push when something is found, add `--exit-code` to the end of the `entry` line.
+
+If `pre-commit install` refuses because `core.hooksPath` is set, use the script in the section above instead.
+
 ### On every pull request, with GitHub Actions
 
 Save this as `.github/workflows/git-undone.yml`. The report appears in the job's log.
@@ -185,7 +219,6 @@ These are skipped:
 
 - Commits that were squashed, amended or dropped in a rebase are no longer on the branch, so their lines cannot be reported.
 - Rewritten text counts as replaced, so a branch that reworks long documents can give a long report. To leave out Markdown files, use `git-undone --exclude '*.md'`.
-- The Homebrew install has been tested on Linux, not yet on macOS.
 - A line removed only while resolving a merge is not reported, because merge commits are skipped.
 - A line that also arrived from the base branch through a merge no longer counts as added by the branch.
 - Splitting one line into several, or joining lines, counts as a real change.
