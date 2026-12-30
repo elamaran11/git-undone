@@ -182,7 +182,7 @@ These are skipped:
 
 ## Known limits
 
-- Commits that were squashed or dropped in a rebase are gone, so their lines cannot be reported.
+- Commits that were squashed, amended or dropped in a rebase are no longer on the branch, so their lines cannot be reported.
 - Rewritten text counts as replaced, so a branch that reworks long documents can give a long report. To leave out Markdown files, with [jq](https://jqlang.org): `git-undone --json | jq -r '.findings[] | select(.file | endswith(".md") | not) | "\(.file): \(.line)"'`.
 - The Homebrew install has been tested on Linux, not yet on macOS.
 - A line removed only while resolving a merge is not reported, because merge commits are skipped.
