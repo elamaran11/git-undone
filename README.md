@@ -36,10 +36,10 @@ Homebrew installs the Python it needs. To update later, run `brew update && brew
 You need Python 3.9 or later and Git. There are no other dependencies.
 
 ```bash
-pipx install git+https://github.com/elamaran11/git-undone@v0.2.0
+pipx install git+https://github.com/elamaran11/git-undone@v0.2.1
 ```
 
-With `pip`, use the same address: `pip install git+https://github.com/elamaran11/git-undone@v0.2.0`.
+With `pip`, use the same address: `pip install git+https://github.com/elamaran11/git-undone@v0.2.1`.
 
 ## Use
 
@@ -195,7 +195,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: pip install git+https://github.com/elamaran11/git-undone@v0.2.0
+      - run: pip install git+https://github.com/elamaran11/git-undone@v0.2.1
       - run: git-undone --base "origin/$BASE"
         env:
           BASE: ${{ github.base_ref }}
