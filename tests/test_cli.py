@@ -86,7 +86,7 @@ class CommandTest(RepositoryTestCase):
 
     def test_version(self):
         result = self.run_command("--version")
-        self.assertEqual((result.returncode, result.stdout), (0, b"0.2.0\n"))
+        self.assertEqual((result.returncode, result.stdout), (0, b"0.2.1\n"))
 
     def test_exit_code_option(self):
         self.make_findings()

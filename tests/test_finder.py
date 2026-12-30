@@ -97,6 +97,14 @@ class FinderTest(RepositoryTestCase):
         remove = self.commit("remove", a="one\nif  x:\n" + body.replace("call(7)\n", ""))
         self.assert_undone(("a.txt", "call(7)", "removed", add, remove))
 
+    def test_rename_with_only_spacing_changes(self):
+        self.start(a="one\n")
+        add = self.commit("add", b="first line\nsecond line\nthird line\nfourth line\n")
+        self.rename("b.txt", "c.txt")
+        self.commit("rename", c="first line\n  second line\nthird line\nfourth line\n")
+        remove = self.commit("remove", c="first line\nthird line\nfourth line\n")
+        self.assert_undone(("c.txt", "second line", "removed", add, remove))
+
     def test_rename(self):
         text = "one\ntwo\nthree\nfour\nfive\n"
         self.start(a=text)
