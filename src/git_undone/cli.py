@@ -1,6 +1,7 @@
 """The `git-undone` command."""
 
 import argparse
+import fnmatch
 import itertools
 import json
 import os
@@ -27,6 +28,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         message = "\n".join(printable(line) for line in str(error).split("\n"))
         print(f"git-undone: error: {message}", file=sys.stderr)
         return 2
+    report = without_files(report, options.exclude)
     _print_quietly(as_json(report, options.base) if options.json else as_text(report))
     return 1 if options.exit_code and report.findings else 0
 
@@ -45,12 +47,30 @@ def _parser() -> argparse.ArgumentParser:
         metavar="BRANCH",
         help="the branch to compare with (default: %(default)s)",
     )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="PATTERN",
+        help="leave out files that match, such as '*.md' or 'docs/'; can be repeated",
+    )
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     parser.add_argument(
         "--exit-code", action="store_true", help="exit with 1 when anything is found"
     )
     parser.add_argument("--version", action="version", version=__version__)
     return parser
+
+
+def without_files(report: Report, patterns: Sequence[str]) -> Report:
+    """Drop findings in files that match a pattern; `docs/` means all below it."""
+    globs = [pattern + "*" if pattern.endswith("/") else pattern for pattern in patterns]
+    kept = [
+        finding
+        for finding in report.findings
+        if not any(fnmatch.fnmatchcase(finding.file, glob) for glob in globs)
+    ]
+    return report._replace(findings=kept)
 
 
 def printable(text: str) -> str:
